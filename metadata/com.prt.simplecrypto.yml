@@ -1,0 +1,27 @@
+# F-Droid metadata taslağı - GitHub reposu açılınca
+# SourceCode/Repo adreslerindeki REPLACE kısmını doldurun.
+Categories:
+  - Security
+  - File Tools
+License: GPL-3.0-only
+AuthorName: PRT
+SourceCode: https://github.com/REPLACE-WITH-USER/SimpleCrypto
+IssueTracker: https://github.com/REPLACE-WITH-USER/SimpleCrypto/issues
+AutoName: SimpleCrypto
+Summary: "Klasörlü dosya şifreleme (AES-256-GCM)"
+
+Description: |
+  Uygulama içinde klasörler oluşturun; dosya ve klasörlerinizi
+  ekleyin. Dosyalar AES-256-GCM ile şifrelenir. Ekleme sonrası
+  asıl dosyaların kalıcı silinip silinmeyeceği size sorulur.
+
+RepoType: git
+Repo: https://github.com/REPLACE-WITH-USER/SimpleCrypto
+
+# Builds:
+#  - versionName: 1.0
+#    versionCode: 1
+#    commit: 1.0
+#    subdir: android
+#    build: TODO Linux ortamında javac + d8 + aapt2 derlemesi
+#    (Windows/powershell build.ps1 F-Droid sunucusunda çalışmaz.)

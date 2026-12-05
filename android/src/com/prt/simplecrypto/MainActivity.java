@@ -1,0 +1,377 @@
+package com.prt.simplecrypto;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.os.Bundle;
+import android.text.InputType;
+import android.view.View;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.io.File;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
+public class MainActivity extends Activity {
+
+    private TextView bilgiTv;
+    private TextView parola1Etiket, parola2Etiket, klasorEtiketTv;
+    private EditText parola1Et, parola2Et, klasorAdEt;
+    private Button parolaButton, klasorOlusturButton, kilitleButton;
+    private LinearLayout klasorlerLayout;
+    private CheckBox ucYanlisCheck;
+    private TextView ucYanlisUyari;
+    private TextView durumTv;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(28, 28, 28, 28);
+        root.setBackgroundColor(Ui.zemin(this));
+
+        TextView baslik = new TextView(this);
+        baslik.setText("SimpleCrypto");
+        baslik.setTextSize(22);
+        baslik.setTextColor(Ui.metin(this));
+        baslik.setTypeface(null, android.graphics.Typeface.BOLD);
+        root.addView(baslik);
+
+        bilgiTv = new TextView(this);
+        bilgiTv.setTextSize(14);
+        bilgiTv.setTextColor(Ui.ikincilMetin(this));
+        root.addView(bilgiTv);
+
+        parola1Et = parolaAlani(root, "Parola");
+        parola2Et = parolaAlani(root, "Parola (tekrar)");
+        for (int i = 0; i < root.getChildCount(); i++) {
+            View c = root.getChildAt(i);
+            Object tag = c.getTag();
+            if (tag != null && tag.equals("etiket:Parola")) parola1Etiket = (TextView) c;
+            else if (tag != null && tag.equals("etiket:Parola (tekrar)")) parola2Etiket = (TextView) c;
+        }
+
+        ucYanlisCheck = new CheckBox(this);
+        ucYanlisCheck.setText("3 yanlış parolada dosyaları kalıcı sil");
+        ucYanlisCheck.setTextColor(Ui.metin(this));
+        root.addView(ucYanlisCheck);
+        ucYanlisUyari = new TextView(this);
+        ucYanlisUyari.setText("Uyarı: Bu seçenek açıkken 3. yanlış denemede tüm şifreli dosyalar kalıcı olarak silinir ve geri getirilemez!");
+        ucYanlisUyari.setTextSize(12);
+        ucYanlisUyari.setTextColor(Ui.tehlike(this));
+        root.addView(ucYanlisUyari);
+
+        parolaButton = new Button(this);
+        parolaButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                parolaIslemi();
+            }
+        });
+        Ui.dugmeStili(parolaButton, this, true);
+        root.addView(parolaButton);
+
+        klasorEtiketTv = new TextView(this);
+        klasorEtiketTv.setText("Yeni klasör adı");
+        klasorEtiketTv.setTextColor(Ui.ikincilMetin(this));
+        root.addView(klasorEtiketTv);
+
+        klasorAdEt = new EditText(this);
+        klasorAdEt.setSingleLine(true);
+        Ui.alanStili(klasorAdEt, this);
+        root.addView(klasorAdEt);
+
+        klasorOlusturButton = dugme(root, "Klasör oluştur", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                klasorOlustur();
+            }
+        });
+
+        kilitleButton = dugme(root, "Kilitle", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Crypto.kilitle();
+                guncelle();
+                log("Kilitlendi.");
+            }
+        });
+
+        klasorlerLayout = new LinearLayout(this);
+        klasorlerLayout.setOrientation(LinearLayout.VERTICAL);
+        root.addView(klasorlerLayout);
+
+        durumTv = new TextView(this);
+        durumTv.setTextSize(13);
+        durumTv.setTextColor(Ui.ikincilMetin(this));
+        root.addView(durumTv);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Ui.zemin(this));
+        scroll.addView(root);
+        TextView altBilgi = new TextView(this);
+        altBilgi.setText("AES-256-GCM + PBKDF2-HMAC-SHA256 (600.000 tur) • 256-bit anahtar");
+        altBilgi.setTextSize(10);
+        altBilgi.setTextColor(Ui.ikincilMetin(this));
+        altBilgi.setGravity(android.view.Gravity.CENTER);
+        altBilgi.setPadding(8, 6, 8, 10);
+        LinearLayout sayfa = new LinearLayout(this);
+        sayfa.setOrientation(LinearLayout.VERTICAL);
+        sayfa.setBackgroundColor(Ui.zemin(this));
+        sayfa.addView(scroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        sayfa.addView(altBilgi);
+        setContentView(sayfa);
+        Ui.pencereyiBoy(this);
+    }
+
+    private EditText parolaAlani(LinearLayout root, String etiket) {
+        TextView t = new TextView(this);
+        t.setText(etiket);
+        t.setTextColor(Ui.ikincilMetin(this));
+        t.setTag("etiket:" + etiket);
+        root.addView(t);
+        EditText e = new EditText(this);
+        e.setSingleLine(true);
+        Ui.alanStili(e, this);
+        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        root.addView(e);
+        return e;
+    }
+
+    private Button dugme(LinearLayout root, String yazi, View.OnClickListener l) {
+        Button b = new Button(this);
+        b.setText(yazi);
+        Ui.dugmeStili(b, this, true);
+        b.setOnClickListener(l);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, 8, 0, 8);
+        root.addView(b, lp);
+        return b;
+    }
+
+    private void log(final String msg) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (durumTv.getText().length() > 0) durumTv.append("\n");
+                durumTv.append(msg);
+            }
+        });
+    }
+
+    private String parolaHatasi(String p) {
+        if (p.length() < 8) return "Parola en az 8 karakter olmalı";
+        boolean buyuk = false;
+        boolean kucuk = false;
+        boolean rakam = false;
+        boolean nokta = false;
+        for (int i = 0; i < p.length(); i++) {
+            char c = p.charAt(i);
+            if (Character.isUpperCase(c)) buyuk = true;
+            else if (Character.isLowerCase(c)) kucuk = true;
+            else if (Character.isDigit(c)) rakam = true;
+            else if (!Character.isWhitespace(c)) nokta = true;
+        }
+        StringBuilder eksik = new StringBuilder();
+        if (!buyuk) eksik.append(", büyük harf");
+        if (!kucuk) eksik.append(", küçük harf");
+        if (!rakam) eksik.append(", rakam");
+        if (!nokta) eksik.append(", noktalama");
+        if (eksik.length() > 0) return "Parolada eksik:" + eksik.toString();
+        return null;
+    }
+
+    private void tumSifreliDosyalariSil() {
+        try {
+            File kok = Crypto.klasorlerDir(this);
+            File[] kids = kok.listFiles();
+            if (kids != null) {
+                for (File f : kids) silYinelemeli(f);
+            }
+            getSharedPreferences("klasorler", MODE_PRIVATE).edit().clear().commit();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void silYinelemeli(File f) {
+        if (f.isDirectory()) {
+            File[] ks = f.listFiles();
+            if (ks != null) {
+                for (File k : ks) silYinelemeli(k);
+            }
+        }
+        f.delete();
+    }
+
+    private void parolaIslemi() {
+        String p1 = parola1Et.getText().toString();
+        if (!Crypto.parolaVarMi(this)) {
+            String p2 = parola2Et.getText().toString();
+            String hata = parolaHatasi(p1);
+            if (hata != null) {
+                Toast.makeText(this, hata, Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (!p1.equals(p2)) {
+                Toast.makeText(this, "Parolalar aynı değil", Toast.LENGTH_LONG).show();
+                return;
+            }
+            char[] arr = p1.toCharArray();
+            try {
+                Crypto.parolaBelirle(this, arr);
+                getSharedPreferences("guvenlik", MODE_PRIVATE).edit()
+                        .putBoolean("ucYanlisdaSil", ucYanlisCheck.isChecked())
+                        .putInt("yanlisSayac", 0)
+                        .commit();
+                log("Parola oluşturuldu. Unutursanız dosyalar açılamaz.");
+            } catch (Exception e) {
+                Toast.makeText(this, "Parola kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                return;
+            } finally {
+                Arrays.fill(arr, '\0');
+                parola1Et.setText("");
+                parola2Et.setText("");
+            }
+            guncelle();
+        } else {
+            char[] arr = p1.toCharArray();
+            boolean ok = Crypto.parolaDogrula(this, arr);
+            Arrays.fill(arr, '\0');
+            parola1Et.setText("");
+            android.content.SharedPreferences guv = getSharedPreferences("guvenlik", MODE_PRIVATE);
+            if (ok) {
+                guv.edit().putInt("yanlisSayac", 0).commit();
+                guncelle();
+                log("Kilidi açıldı.");
+            } else {
+                int sayac = guv.getInt("yanlisSayac", 0) + 1;
+                boolean silmeAcik = guv.getBoolean("ucYanlisdaSil", false);
+                guv.edit().putInt("yanlisSayac", sayac).commit();
+                if (silmeAcik && sayac >= 3) {
+                    tumSifreliDosyalariSil();
+                    guv.edit().clear().commit();
+                    Crypto.kilitle();
+                    ucYanlisCheck.setChecked(false);
+                    guncelle();
+                    Toast.makeText(this, "3 yanlış parola: dosyalar kalıcı silindi", Toast.LENGTH_LONG).show();
+                    log("3 yanlış parola denemesi: tüm şifreli dosyalar kalıcı silindi.");
+                } else {
+                    Toast.makeText(this, "Parola yanlış" + (silmeAcik ? " (" + sayac + "/3)" : ""), Toast.LENGTH_LONG).show();
+                }
+            }
+        }
+    }
+
+    private void klasorOlustur() {
+        String ad = Crypto.guvenliAd(klasorAdEt.getText().toString());
+        if (ad == null) {
+            Toast.makeText(this, "Geçerli bir klasör adı yazın", Toast.LENGTH_LONG).show();
+            return;
+        }
+        android.content.SharedPreferences p = getSharedPreferences("klasorler", MODE_PRIVATE);
+        File kok = Crypto.klasorlerDir(this);
+        File[] mevcut = kok.listFiles();
+        if (mevcut != null) {
+            for (File d : mevcut) {
+                if (!d.isDirectory()) continue;
+                String goster = p.getString("klasor_" + d.getName(), d.getName());
+                if (goster.equalsIgnoreCase(ad)) {
+                    Toast.makeText(this, "Bu klasör zaten var", Toast.LENGTH_LONG).show();
+                    return;
+                }
+            }
+        }
+        String diskAd = java.util.UUID.randomUUID().toString();
+        File dir = new File(kok, diskAd);
+        if (dir.mkdirs()) {
+            p.edit().putString("klasor_" + diskAd, ad).apply();
+            log("Klasör oluşturuldu: " + ad);
+            klasorAdEt.setText("");
+            klasorleriListele();
+        } else {
+            Toast.makeText(this, "Klasör oluşturulamadı", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void klasorleriListele() {
+        klasorlerLayout.removeAllViews();
+        File[] dirs = Crypto.klasorlerDir(this).listFiles();
+        if (dirs == null || dirs.length == 0) {
+            TextView t = new TextView(this);
+            t.setText("Henüz klasör yok. Yukarıdan oluşturun.");
+            t.setTextColor(Ui.ikincilMetin(this));
+            klasorlerLayout.addView(t);
+            return;
+        }
+        final android.content.SharedPreferences klasorPrefs = getSharedPreferences("klasorler", MODE_PRIVATE);
+        Arrays.sort(dirs, new Comparator<File>() {
+            @Override
+            public int compare(File a, File b) {
+                String aa = klasorPrefs.getString("klasor_" + a.getName(), a.getName());
+                String bb = klasorPrefs.getString("klasor_" + b.getName(), b.getName());
+                return aa.compareToIgnoreCase(bb);
+            }
+        });
+        for (final File d : dirs) {
+            if (!d.isDirectory()) continue;
+            final String gosterAd = klasorPrefs.getString("klasor_" + d.getName(), d.getName());
+            Button b = new Button(this);
+            b.setText(gosterAd);
+            Ui.dugmeStili(b, this, false);
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Intent i = new Intent(MainActivity.this, FolderActivity.class);
+                    i.putExtra("klasor", d.getName());
+                    i.putExtra("klasorAd", gosterAd);
+                    startActivity(i);
+                }
+            });
+            klasorlerLayout.addView(b);
+        }
+    }
+
+    private void guncelle() {
+        boolean parolaVar = Crypto.parolaVarMi(this);
+        boolean acik = !Crypto.kilitli();
+        if (!parolaVar) {
+            bilgiTv.setText("İlk parolanızı belirleyin: en az 8 karakter; büyük harf, küçük harf, rakam ve noktalama zorunlu. Parolayı unutursanız şifreli dosyalar açılmaz.");
+        } else if (!acik) {
+            bilgiTv.setText("Uygulama kilitli. Devam etmek için parolanızı girin.");
+        } else {
+            bilgiTv.setText("Bir klasör seçin veya yeni klasör oluşturun. Klasörlerin içine dosya ve klasör ekleyebilirsiniz.");
+        }
+        parola1Etiket.setVisibility(acik ? View.GONE : View.VISIBLE);
+        parola2Etiket.setVisibility(!parolaVar && !acik ? View.VISIBLE : View.GONE);
+        parola1Et.setVisibility(acik ? View.GONE : View.VISIBLE);
+        parola2Et.setVisibility(!parolaVar && !acik ? View.VISIBLE : View.GONE);
+        boolean ilkKurulum = !parolaVar && !acik;
+        ucYanlisCheck.setVisibility(ilkKurulum ? View.VISIBLE : View.GONE);
+        ucYanlisUyari.setVisibility(ilkKurulum ? View.VISIBLE : View.GONE);
+        parolaButton.setVisibility(acik ? View.GONE : View.VISIBLE);
+        parolaButton.setText(parolaVar ? "Kilidi aç" : "Parolayı oluştur");
+        klasorEtiketTv.setVisibility(acik ? View.VISIBLE : View.GONE);
+        klasorAdEt.setVisibility(acik ? View.VISIBLE : View.GONE);
+        klasorOlusturButton.setVisibility(acik ? View.VISIBLE : View.GONE);
+        kilitleButton.setVisibility(acik ? View.VISIBLE : View.GONE);
+        klasorlerLayout.setVisibility(acik ? View.VISIBLE : View.GONE);
+        if (acik) klasorleriListele();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        guncelle();
+    }
+}

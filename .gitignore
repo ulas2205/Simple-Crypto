@@ -1,0 +1,11 @@
+# Derleme çıktıları
+android/build/
+*.apk
+
+# Anahtarlar (repoya girmez)
+*.jks
+*.keystore
+
+# Sistem
+.DS_Store
+Thumbs.db
