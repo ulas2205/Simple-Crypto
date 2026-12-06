@@ -1,74 +1,73 @@
 # SimpleCrypto
 
-Android için basit dosya şifreleme uygulaması. Kasa (vault) dosyası
-yoktur; uygulama içinde klasörler oluşturulur, dosyalar ve klasörler
-telefon depolamasından bu klasörlere şifreli kopyalanır.
+A simple file encryption app for Android. There is no vault file; you create folders inside the app and files and folders from your phone's storage are copied into them encrypted.
 
-## Kullanım
+## Usage
 
-1. İlk açılışta uygulama parolasını belirleyin (en az 8 karakter;
-   büyük harf, küçük harf, rakam ve noktalama zorunlu).
-   Parola belirlenirken istenirse "3 yanlış parolada dosyaları kalıcı
-   sil" seçeneği işaretlenebilir. Seçenek açıkken 3. yanlış denemede
-   tüm şifreli dosyalar kalıcı silinir (uyarı ekranda yazar) ve parola
-   sıfırlanır. Bu seçenek yalnızca ilk kurulumda seçilir; sonradan
-   değiştirilemez. Kapalıyken sınırsız yanlış deneme yapılabilir.
-   Parolayı unutursanız şifreli dosyalar açılamaz; kurtarma yolu yoktur.
-2. Ana ekrandan klasör adı yazıp **Klasör oluştur**a basın.
-3. Klâsöre girip **Dosya ekle** ile tek/çoklu dosya ya da
-   **Klasör ekle** ile bütün bir klasör ağacı seçin.
-4. Ekleme bitince uygulama, asıl dosyaların **kalıcı olarak
-   silinip silinmeyeceğini** sorar. Silme çöp kutusuna gitmez.
-   Silme izni yoksa dosya olduğu yerde kalır ve uygulama bunu yazar.
-5. Kayıtlı dosyayı **Çöz** ile seçtiğiniz yere şifresi çözülmüş
-   hâliyle kaydedin (dışa aktarım). **Sil** ile şifreli kopyayı
-   kalıcı olarak silin.
+1. On first launch, set an app password (at least 8 characters;
+   uppercase, lowercase, a digit and punctuation are required).
+   While setting the password you may optionally enable "Permanently
+   delete files after 3 wrong attempts". When it is on, the 3rd wrong
+   attempt permanently deletes all encrypted files (a warning is shown
+   on screen) and resets the password. This option can only be chosen
+   during the first setup; it cannot be changed later. When it is off,
+   there is no limit on wrong attempts.
+   If you forget your password, the encrypted files cannot be opened; there is no recovery.
+2. On the main screen, type a folder name and tap **Create folder**.
+3. Open the folder and use **Add file** for single/multiple files or
+   **Add folder** for a whole folder tree.
+4. When adding finishes, the app asks whether the originals should be
+   **permanently deleted**. Deletion never goes to the trash.
+   If the picker/provider does not allow deletion, the original stays
+   where it is and the app tells you.
+5. Use **Decrypt** on a file to save its decrypted form where you
+   choose (export). Use **Delete** to permanently delete the encrypted copy.
 
-## Şifreleme
+## Encryption
 
-- **AES-256-GCM** (her dosyada rastgele 12 baytlık nonce; bütünlük
-  etiketi ile kurcalama fark edilir). Ham AES-CBC yerine GCM seçildi.
-- Şifreli dosya ve alt klasör adları diskte rastgele tutulur; asıl
-  ad, parola girildikten sonra uygulama içinde görünür.
-- Parola girildikten sonra metin/resim dosyaları uygulama içinde
-  önizlenebilir; tekli ya da işaretleyerek toplu dışa aktarma
-  (şifre çözme) yapılabilir.
-- Anahtar, uygulama parolasından **PBKDF2-HMAC-SHA256** ile
-  600.000 turda türetilir (256 bit). Tuz rastgele üretilir.
-- Şifreli dosyalar uygulamanın özel alanında
-  `files/klasorler/<klasör>/` altında `<ad>.enc` olarak tutulur.
-- Uygulama kaldırılırsa özel alandaki şifreli kopyalar da silinir.
-  Önce **Çöz** ile dışa aktarmanız gerekir.
+- **AES-256-GCM** (a random 12-byte nonce per file; the integrity tag
+  detects tampering). GCM was chosen over raw AES-CBC.
+- Encrypted file and subfolder names are random on disk; the original
+  name becomes visible inside the app after you enter the password.
+- After unlocking, text/image files can be previewed inside the app;
+  single or bulk export (decrypt) is supported.
+- The key is derived from the app password with **PBKDF2-HMAC-SHA256**,
+  600,000 iterations (256 bit). The salt is generated randomly.
+- Encrypted files are stored in the app's private area under
+  `files/klasorler/<random-folder-id>/` with random `.enc` names.
+- If the app is uninstalled, the encrypted copies in its private area
+  are deleted too. Export with **Decrypt** first.
 
-## Derleme (Windows)
+## Build (Windows)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File android\build.ps1
 ```
 
-Çıktı: `android\build\simplecrypto.apk`
-(Gerekli: Android SDK build-tools 36, platforms android-37,
-Android Studio JDK'su; betik yoksa `simplecrypto.jks` anahtarını
-kendisi üretir.)
+Output: `android\build\simplecrypto.apk`
+(Requires: Android SDK build-tools 36, platforms android-37,
+Android Studio JDK; the script creates the `simplecrypto.jks`
+keystore itself if it does not exist.)
 
-Kurulum:
+Install:
 
 ```powershell
 adb install -r android\build\simplecrypto.apk
 ```
 
-## Notlar
+## Notes
 
-- İzin: uygulama internet/dahili depolama izni istemez. Dosya ve
-  klasör seçimi sistem dosya seçici (SAF) ile olur; seçilen öğeler
-  için okuma/yazma izni kalıcı alınmaya çalışılır.
-- "3 yanlış parolada sil" yalnızca ilk parola belirlemede
-  seçilebilir; açıkken sayaç kalıcı tutulur, doğru parolada sıfırlanır.
-- Asıl dosyayı silme, seçici/provider iznine bağlıdır. İzin
-  verilmezse uygulama dosyayı silmez, sadece bilgi verir.
+- Permissions: the app requests no internet/storage permission. File
+  and folder selection uses the system file picker (SAF); read/write
+  permission for the selected items is persisted where possible.
+- "Delete after 3 wrong attempts" can only be selected during the
+  first password setup; when on, the counter is persistent and resets
+  on a correct password.
+- Deleting the original depends on picker/provider permission. If it
+  is not granted, the app does not delete the original; it just informs you.
 
-## Durum
+## Status
 
-İlk sürüm (1.0): parola, klasör oluşturma, dosya/klasör ekleme,
-asıl dosyayı sorma ile kalıcı silme, çözme (dışa aktarım) ve
-kalıcı silme işlevleri içerir.
+First release (1.0): password, folder creation, file/folder adding,
+asking about permanently deleting the original, decrypting (export)
+and permanent deletion are included.

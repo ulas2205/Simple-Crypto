@@ -1,5 +1,4 @@
-# F-Droid metadata taslağı - GitHub reposu açılınca
-# SourceCode/Repo adreslerindeki REPLACE kısmını doldurun.
+# F-Droid metadata draft - fill in the REPLACE parts once the GitHub repo exists.
 Categories:
   - Security
   - File Tools
@@ -8,12 +7,13 @@ AuthorName: PRT
 SourceCode: https://github.com/ulas2205/Simple-Crypto
 IssueTracker: https://github.com/ulas2205/Simple-Crypto/issues
 AutoName: SimpleCrypto
-Summary: "Klasörlü dosya şifreleme (AES-256-GCM)"
+Summary: "Simple file encryption for Android (AES-256-GCM)"
 
 Description: |
-  Uygulama içinde klasörler oluşturun; dosya ve klasörlerinizi
-  ekleyin. Dosyalar AES-256-GCM ile şifrelenir. Ekleme sonrası
-  asıl dosyaların kalıcı silinip silinmeyeceği size sorulur.
+  Create folders in the app and add files or whole folders from
+  your phone. They are encrypted with AES-256-GCM and stored only
+  on your device. You choose whether the originals are permanently
+  deleted after adding.
 
 RepoType: git
 Repo: https://github.com/ulas2205/Simple-Crypto
