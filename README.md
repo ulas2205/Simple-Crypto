@@ -2,7 +2,7 @@
 
 Android için basit dosya şifreleme uygulaması. Kasa (vault) dosyası
 yoktur; uygulama içinde klasörler oluşturulur, dosyalar ve klasörler
-cihaz depolamasından bu klasörlere şifreli kopyalanır.
+telefon depolamasından bu klasörlere şifreli kopyalanır.
 
 ## Kullanım
 
