@@ -45,16 +45,19 @@ $aligned = Join-Path $out 'aligned.apk'
 & (Join-Path $bt 'zipalign.exe') -f -p 4 $unsigned $aligned
 if ($LASTEXITCODE -ne 0) { throw 'zipalign basarisiz' }
 
+$ksPass = $env:SIMPLECRYPTO_KEYSTORE_PASSWORD
+if (-not $ksPass) { $ksPass = [Environment]::GetEnvironmentVariable('SIMPLECRYPTO_KEYSTORE_PASSWORD', 'User') }
+if (-not $ksPass) { throw 'SIMPLECRYPTO_KEYSTORE_PASSWORD tanimli degil. Ornek: [Environment]::SetEnvironmentVariable("SIMPLECRYPTO_KEYSTORE_PASSWORD", "guclu-parola", "User")' }
 if (-not (Test-Path -LiteralPath $ks)) {
     Write-Host '[*] keystore olusturuluyor'
     & $keytool -genkeypair -keystore $ks -alias simplecrypto -keyalg RSA -keysize 2048 `
-        -validity 10000 -storepass simplecrypto -keypass simplecrypto -dname "CN=SimpleCrypto, O=PRT, C=TR"
+        -validity 10000 -storepass $ksPass -keypass $ksPass -dname "CN=SimpleCrypto, O=PRT, C=TR"
     if ($LASTEXITCODE -ne 0) { throw 'keytool basarisiz' }
 }
 
 Write-Host '[*] apksigner'
 $signed = Join-Path $out 'simplecrypto.apk'
-& (Join-Path $bt 'apksigner.bat') sign --ks $ks --ks-pass pass:simplecrypto --key-pass pass:simplecrypto --out $signed $aligned
+& (Join-Path $bt 'apksigner.bat') sign --ks $ks --ks-pass "pass:$ksPass" --key-pass "pass:$ksPass" --out $signed $aligned
 if ($LASTEXITCODE -ne 0) { throw 'apksigner basarisiz' }
 
 $f = Get-Item -LiteralPath $signed
