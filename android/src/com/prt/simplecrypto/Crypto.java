@@ -33,7 +33,7 @@ public class Crypto {
     private static final int TUR = 600000;
     private static final int IV_BOYUT = 12;
     private static final byte[] BASLIK = new byte[]{'S', 'C', 'R', 'P', '2'};
-    private static SecretKey anahtar;
+    private static volatile SecretKey anahtar;
 
     private Crypto() {
     }

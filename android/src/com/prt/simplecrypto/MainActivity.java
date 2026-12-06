@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
         baslik.setTextSize(22);
         baslik.setTextColor(Ui.metin(this));
         baslik.setTypeface(null, android.graphics.Typeface.BOLD);
+        baslik.setLetterSpacing(0.02f);
         root.addView(baslik);
 
         bilgiTv = new TextView(this);
@@ -77,7 +78,7 @@ public class MainActivity extends Activity {
                 parolaIslemi();
             }
         });
-        Ui.dugmeStili(parolaButton, this, true);
+        Ui.kucukDugmeStili(parolaButton, this, true);
         root.addView(parolaButton);
 
         klasorEtiketTv = new TextView(this);
@@ -151,11 +152,11 @@ public class MainActivity extends Activity {
     private Button dugme(LinearLayout root, String yazi, View.OnClickListener l) {
         Button b = new Button(this);
         b.setText(yazi);
-        Ui.dugmeStili(b, this, true);
+        Ui.kucukDugmeStili(b, this, true);
         b.setOnClickListener(l);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, 8, 0, 8);
+        lp.setMargins(0, 4, 0, 4);
         root.addView(b, lp);
         return b;
     }
@@ -227,49 +228,99 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "Parolalar aynı değil", Toast.LENGTH_LONG).show();
                 return;
             }
-            char[] arr = p1.toCharArray();
-            try {
-                Crypto.parolaBelirle(this, arr);
-                getSharedPreferences("guvenlik", MODE_PRIVATE).edit()
-                        .putBoolean("ucYanlisdaSil", ucYanlisCheck.isChecked())
-                        .putInt("yanlisSayac", 0)
-                        .commit();
-                log("Parola oluşturuldu. Unutursanız dosyalar açılamaz.");
-            } catch (Exception e) {
-                Toast.makeText(this, "Parola kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                return;
-            } finally {
-                Arrays.fill(arr, '\0');
-                parola1Et.setText("");
-                parola2Et.setText("");
-            }
-            guncelle();
-        } else {
-            char[] arr = p1.toCharArray();
-            boolean ok = Crypto.parolaDogrula(this, arr);
-            Arrays.fill(arr, '\0');
-            parola1Et.setText("");
-            android.content.SharedPreferences guv = getSharedPreferences("guvenlik", MODE_PRIVATE);
-            if (ok) {
-                guv.edit().putInt("yanlisSayac", 0).commit();
-                guncelle();
-                log("Kilidi açıldı.");
-            } else {
-                int sayac = guv.getInt("yanlisSayac", 0) + 1;
-                boolean silmeAcik = guv.getBoolean("ucYanlisdaSil", false);
-                guv.edit().putInt("yanlisSayac", sayac).commit();
-                if (silmeAcik && sayac >= 3) {
-                    tumSifreliDosyalariSil();
-                    guv.edit().clear().commit();
-                    Crypto.kilitle();
-                    ucYanlisCheck.setChecked(false);
-                    guncelle();
-                    Toast.makeText(this, "3 yanlış parola: dosyalar kalıcı silindi", Toast.LENGTH_LONG).show();
-                    log("3 yanlış parola denemesi: tüm şifreli dosyalar kalıcı silindi.");
-                } else {
-                    Toast.makeText(this, "Parola yanlış" + (silmeAcik ? " (" + sayac + "/3)" : ""), Toast.LENGTH_LONG).show();
+            final boolean ucYanlis = ucYanlisCheck.isChecked();
+            parolaButton.setEnabled(false);
+            parolaButton.setText("Kaydediliyor...");
+            parola1Et.setEnabled(false);
+            parola2Et.setEnabled(false);
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    final char[] arr = p1.toCharArray();
+                    String hataMsg = null;
+                    try {
+                        Crypto.parolaBelirle(MainActivity.this, arr);
+                        getSharedPreferences("guvenlik", MODE_PRIVATE).edit()
+                                .putBoolean("ucYanlisdaSil", ucYanlis)
+                                .putInt("yanlisSayac", 0)
+                                .commit();
+                    } catch (Exception e) {
+                        hataMsg = e.getMessage();
+                    } finally {
+                        Arrays.fill(arr, '\0');
+                    }
+                    final String fhata = hataMsg;
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            parolaButton.setEnabled(true);
+                            parola1Et.setEnabled(true);
+                            parola2Et.setEnabled(true);
+                            parola1Et.setText("");
+                            parola2Et.setText("");
+                            guncelle();
+                            if (fhata == null) {
+                                log("Parola oluşturuldu. Unutursanız dosyalar açılamaz.");
+                            } else {
+                                Toast.makeText(MainActivity.this, "Parola kaydedilemedi: " + fhata, Toast.LENGTH_LONG).show();
+                            }
+                        }
+                    });
                 }
-            }
+            }).start();
+        } else {
+            parolaButton.setEnabled(false);
+            parolaButton.setText("Kontrol ediliyor...");
+            parola1Et.setEnabled(false);
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    final char[] arr = p1.toCharArray();
+                    boolean ok = Crypto.parolaDogrula(MainActivity.this, arr);
+                    Arrays.fill(arr, '\0');
+                    android.content.SharedPreferences guv = getSharedPreferences("guvenlik", MODE_PRIVATE);
+                    int sayac = 0;
+                    boolean silmeAcik = false;
+                    boolean silindi = false;
+                    if (ok) {
+                        guv.edit().putInt("yanlisSayac", 0).commit();
+                    } else {
+                        sayac = guv.getInt("yanlisSayac", 0) + 1;
+                        silmeAcik = guv.getBoolean("ucYanlisdaSil", false);
+                        guv.edit().putInt("yanlisSayac", sayac).commit();
+                        if (silmeAcik && sayac >= 3) {
+                            tumSifreliDosyalariSil();
+                            guv.edit().clear().commit();
+                            Crypto.kilitle();
+                            silindi = true;
+                        }
+                    }
+                    final boolean fok = ok;
+                    final int fsayac = sayac;
+                    final boolean fsilme = silmeAcik;
+                    final boolean fsilindi = silindi;
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            parolaButton.setEnabled(true);
+                            parola1Et.setEnabled(true);
+                            parola1Et.setText("");
+                            if (fok) {
+                                guncelle();
+                                log("Kilidi açıldı.");
+                            } else if (fsilindi) {
+                                ucYanlisCheck.setChecked(false);
+                                guncelle();
+                                Toast.makeText(MainActivity.this, "3 yanlış parola: dosyalar kalıcı silindi", Toast.LENGTH_LONG).show();
+                                log("3 yanlış parola denemesi: tüm şifreli dosyalar kalıcı silindi.");
+                            } else {
+                                parolaButton.setText("Kilidi aç");
+                                Toast.makeText(MainActivity.this, "Parola yanlış" + (fsilme ? " (" + fsayac + "/3)" : ""), Toast.LENGTH_LONG).show();
+                            }
+                        }
+                    });
+                }
+            }).start();
         }
     }
 
@@ -328,7 +379,7 @@ public class MainActivity extends Activity {
             final String gosterAd = klasorPrefs.getString("klasor_" + d.getName(), d.getName());
             Button b = new Button(this);
             b.setText(gosterAd);
-            Ui.dugmeStili(b, this, false);
+            Ui.kucukDugmeStili(b, this, false);
             b.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {

@@ -55,9 +55,13 @@ public class Ui {
     }
 
     private static GradientDrawable yuvarlak(Context c, int dolgu, int kontur, int kalinlikDp) {
+        return yuvarlak(c, dolgu, kontur, kalinlikDp, 10);
+    }
+
+    private static GradientDrawable yuvarlak(Context c, int dolgu, int kontur, int kalinlikDp, int radiusDp) {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.RECTANGLE);
-        g.setCornerRadius(dp(c, 10));
+        g.setCornerRadius(dp(c, radiusDp));
         g.setColor(dolgu);
         if (kalinlikDp > 0) g.setStroke(dp(c, kalinlikDp), kontur);
         return g;
@@ -66,10 +70,12 @@ public class Ui {
     public static void dugmeStili(Button b, Context c, boolean birincilMi) {
         int fill = birincilMi ? birincil(c) : yuzey(c);
         int stroke = birincilMi ? fill : (koyuMu(c) ? Color.parseColor("#616161") : Color.parseColor("#BDBDBD"));
-        GradientDrawable gd = yuvarlak(c, fill, stroke, birincilMi ? 0 : 1);
+        GradientDrawable gd = yuvarlak(c, fill, stroke, birincilMi ? 0 : 1, 20);
         int ripple = koyuMu(c) ? Color.argb(70, 255, 255, 255) : Color.argb(45, 0, 0, 0);
         RippleDrawable rd = new RippleDrawable(ColorStateList.valueOf(ripple), gd, null);
         b.setBackground(rd);
+        b.setElevation(dp(c, 2));
+        b.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
         b.setTextColor(birincilMi ? birincilMetin(c) : metin(c));
         b.setAllCaps(false);
         b.setTextSize(15);
