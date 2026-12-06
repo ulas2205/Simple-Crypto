@@ -100,7 +100,7 @@ public class Crypto {
         int off = 0;
         while (off < b.length) {
             int n = in.read(b, off, b.length - off);
-            if (n < 0) throw new EOFException("dosya eksik");
+            if (n < 0) throw new EOFException("file truncated");
             off += n;
         }
     }
@@ -150,16 +150,16 @@ public class Crypto {
         if (hedef.exists()) hedef.delete();
         if (!tmp.renameTo(hedef)) {
             tmp.delete();
-            throw new IOException("hedef dosyaya yazılamadı");
+            throw new IOException("could not write destination file");
         }
     }
 
     private static CipherInputStream cozAc(InputStream in, SecretKey key) throws Exception {
         byte[] baslik = new byte[BASLIK.length];
         tamOku(in, baslik);
-        if (!Arrays.equals(baslik, BASLIK)) throw new IOException("Format tanınmıyor");
+        if (!Arrays.equals(baslik, BASLIK)) throw new IOException("Unrecognized format");
         int ivLen = in.read();
-        if (ivLen != IV_BOYUT) throw new IOException("Bozuk dosya başlığı");
+        if (ivLen != IV_BOYUT) throw new IOException("Corrupt file header");
         byte[] iv = new byte[ivLen];
         tamOku(in, iv);
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
@@ -172,7 +172,7 @@ public class Crypto {
         tamOku(cis, lenBayt);
         int len = ((lenBayt[0] & 0xFF) << 24) | ((lenBayt[1] & 0xFF) << 16)
                 | ((lenBayt[2] & 0xFF) << 8) | (lenBayt[3] & 0xFF);
-        if (len < 0 || len > 8192) throw new IOException("Bozuk ad kaydı");
+        if (len < 0 || len > 8192) throw new IOException("Corrupt name record");
         byte[] adBayt = new byte[len];
         tamOku(cis, adBayt);
         return new String(adBayt, "UTF-8");

@@ -1,3 +1,5 @@
+<p align="center"><img src="icon-512.png" width="128" alt="SimpleCrypto logo"></p>
+
 # SimpleCrypto
 
 A simple file encryption app for Android. There is no vault file; you create folders inside the app and files and folders from your phone's storage are copied into them encrypted.
@@ -71,3 +73,20 @@ adb install -r android\build\simplecrypto.apk
 First release (1.0): password, folder creation, file/folder adding,
 asking about permanently deleting the original, decrypting (export)
 and permanent deletion are included.
+
+## Support
+
+If this app is useful to you, you can buy me a coffee:
+
+<p><img src="assets/bitcoin-512.png" width="48" alt="Bitcoin logo"> <b>Bitcoin (BTC):</b></p>
+
+```
+bc1qwldk2dzlvxc6xqyvtxqz6ade90srvlxkvxfazs
+```
+
+**IBAN (bank transfer):**
+
+```
+TR22 0003 2000 0000 0090 2780 07
+Ulaş Çavuşoğlu
+```

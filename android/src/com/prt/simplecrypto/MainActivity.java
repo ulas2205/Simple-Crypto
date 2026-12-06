@@ -52,21 +52,21 @@ public class MainActivity extends Activity {
         bilgiTv.setTextColor(Ui.ikincilMetin(this));
         root.addView(bilgiTv);
 
-        parola1Et = parolaAlani(root, "Parola");
-        parola2Et = parolaAlani(root, "Parola (tekrar)");
+        parola1Et = parolaAlani(root, "Password");
+        parola2Et = parolaAlani(root, "Password (again)");
         for (int i = 0; i < root.getChildCount(); i++) {
             View c = root.getChildAt(i);
             Object tag = c.getTag();
-            if (tag != null && tag.equals("etiket:Parola")) parola1Etiket = (TextView) c;
-            else if (tag != null && tag.equals("etiket:Parola (tekrar)")) parola2Etiket = (TextView) c;
+            if (tag != null && tag.equals("etiket:Password")) parola1Etiket = (TextView) c;
+            else if (tag != null && tag.equals("etiket:Password (again)")) parola2Etiket = (TextView) c;
         }
 
         ucYanlisCheck = new CheckBox(this);
-        ucYanlisCheck.setText("3 yanlış parolada dosyaları kalıcı sil");
+        ucYanlisCheck.setText("Permanently delete files after 3 wrong attempts");
         ucYanlisCheck.setTextColor(Ui.metin(this));
         root.addView(ucYanlisCheck);
         ucYanlisUyari = new TextView(this);
-        ucYanlisUyari.setText("Uyarı: Bu seçenek açıkken 3. yanlış denemede tüm şifreli dosyalar kalıcı olarak silinir ve geri getirilemez!");
+        ucYanlisUyari.setText("Warning: If this is on, all encrypted files are permanently deleted on the 3rd wrong attempt and cannot be recovered!");
         ucYanlisUyari.setTextSize(12);
         ucYanlisUyari.setTextColor(Ui.tehlike(this));
         root.addView(ucYanlisUyari);
@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
         root.addView(parolaButton);
 
         klasorEtiketTv = new TextView(this);
-        klasorEtiketTv.setText("Yeni klasör adı");
+        klasorEtiketTv.setText("New folder name");
         klasorEtiketTv.setTextColor(Ui.ikincilMetin(this));
         root.addView(klasorEtiketTv);
 
@@ -91,19 +91,19 @@ public class MainActivity extends Activity {
         Ui.alanStili(klasorAdEt, this);
         root.addView(klasorAdEt);
 
-        klasorOlusturButton = dugme(root, "Klasör oluştur", new View.OnClickListener() {
+        klasorOlusturButton = dugme(root, "Create folder", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 klasorOlustur();
             }
         });
 
-        kilitleButton = dugme(root, "Kilitle", new View.OnClickListener() {
+        kilitleButton = dugme(root, "Lock", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Crypto.kilitle();
                 guncelle();
-                log("Kilitlendi.");
+                log("Locked.");
             }
         });
 
@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
         scroll.setBackgroundColor(Ui.zemin(this));
         scroll.addView(root);
         TextView altBilgi = new TextView(this);
-        altBilgi.setText("AES-256-GCM + PBKDF2-HMAC-SHA256 (600.000 tur) • 256-bit anahtar");
+        altBilgi.setText("AES-256-GCM + PBKDF2-HMAC-SHA256 (600,000 iterations) • 256-bit key");
         altBilgi.setTextSize(10);
         altBilgi.setTextColor(Ui.ikincilMetin(this));
         altBilgi.setGravity(android.view.Gravity.CENTER);
@@ -172,7 +172,7 @@ public class MainActivity extends Activity {
     }
 
     private String parolaHatasi(String p) {
-        if (p.length() < 8) return "Parola en az 8 karakter olmalı";
+        if (p.length() < 8) return "Password must be at least 8 characters";
         boolean buyuk = false;
         boolean kucuk = false;
         boolean rakam = false;
@@ -185,11 +185,11 @@ public class MainActivity extends Activity {
             else if (!Character.isWhitespace(c)) nokta = true;
         }
         StringBuilder eksik = new StringBuilder();
-        if (!buyuk) eksik.append(", büyük harf");
-        if (!kucuk) eksik.append(", küçük harf");
-        if (!rakam) eksik.append(", rakam");
-        if (!nokta) eksik.append(", noktalama");
-        if (eksik.length() > 0) return "Parolada eksik:" + eksik.toString();
+        if (!buyuk) eksik.append(", uppercase letter");
+        if (!kucuk) eksik.append(", lowercase letter");
+        if (!rakam) eksik.append(", digit");
+        if (!nokta) eksik.append(", punctuation");
+        if (eksik.length() > 0) return "Password is missing:" + eksik.toString();
         return null;
     }
 
@@ -225,12 +225,12 @@ public class MainActivity extends Activity {
                 return;
             }
             if (!p1.equals(p2)) {
-                Toast.makeText(this, "Parolalar aynı değil", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Passwords do not match", Toast.LENGTH_LONG).show();
                 return;
             }
             final boolean ucYanlis = ucYanlisCheck.isChecked();
             parolaButton.setEnabled(false);
-            parolaButton.setText("Kaydediliyor...");
+            parolaButton.setText("Saving...");
             parola1Et.setEnabled(false);
             parola2Et.setEnabled(false);
             new Thread(new Runnable() {
@@ -260,9 +260,9 @@ public class MainActivity extends Activity {
                             parola2Et.setText("");
                             guncelle();
                             if (fhata == null) {
-                                log("Parola oluşturuldu. Unutursanız dosyalar açılamaz.");
+                                log("Password created. If you forget it, files cannot be opened.");
                             } else {
-                                Toast.makeText(MainActivity.this, "Parola kaydedilemedi: " + fhata, Toast.LENGTH_LONG).show();
+                                Toast.makeText(MainActivity.this, "Could not save password: " + fhata, Toast.LENGTH_LONG).show();
                             }
                         }
                     });
@@ -270,7 +270,7 @@ public class MainActivity extends Activity {
             }).start();
         } else {
             parolaButton.setEnabled(false);
-            parolaButton.setText("Kontrol ediliyor...");
+            parolaButton.setText("Checking...");
             parola1Et.setEnabled(false);
             new Thread(new Runnable() {
                 @Override
@@ -307,15 +307,15 @@ public class MainActivity extends Activity {
                             parola1Et.setText("");
                             if (fok) {
                                 guncelle();
-                                log("Kilidi açıldı.");
+                                log("Unlocked.");
                             } else if (fsilindi) {
                                 ucYanlisCheck.setChecked(false);
                                 guncelle();
-                                Toast.makeText(MainActivity.this, "3 yanlış parola: dosyalar kalıcı silindi", Toast.LENGTH_LONG).show();
-                                log("3 yanlış parola denemesi: tüm şifreli dosyalar kalıcı silindi.");
+                                Toast.makeText(MainActivity.this, "3 wrong attempts: files permanently deleted", Toast.LENGTH_LONG).show();
+                                log("3 wrong password attempts: all encrypted files permanently deleted.");
                             } else {
-                                parolaButton.setText("Kilidi aç");
-                                Toast.makeText(MainActivity.this, "Parola yanlış" + (fsilme ? " (" + fsayac + "/3)" : ""), Toast.LENGTH_LONG).show();
+                                parolaButton.setText("Unlock");
+                                Toast.makeText(MainActivity.this, "Wrong password" + (fsilme ? " (" + fsayac + "/3)" : ""), Toast.LENGTH_LONG).show();
                             }
                         }
                     });
@@ -327,7 +327,7 @@ public class MainActivity extends Activity {
     private void klasorOlustur() {
         String ad = Crypto.guvenliAd(klasorAdEt.getText().toString());
         if (ad == null) {
-            Toast.makeText(this, "Geçerli bir klasör adı yazın", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Enter a valid folder name", Toast.LENGTH_LONG).show();
             return;
         }
         android.content.SharedPreferences p = getSharedPreferences("klasorler", MODE_PRIVATE);
@@ -338,7 +338,7 @@ public class MainActivity extends Activity {
                 if (!d.isDirectory()) continue;
                 String goster = p.getString("klasor_" + d.getName(), d.getName());
                 if (goster.equalsIgnoreCase(ad)) {
-                    Toast.makeText(this, "Bu klasör zaten var", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "This folder already exists", Toast.LENGTH_LONG).show();
                     return;
                 }
             }
@@ -347,11 +347,11 @@ public class MainActivity extends Activity {
         File dir = new File(kok, diskAd);
         if (dir.mkdirs()) {
             p.edit().putString("klasor_" + diskAd, ad).apply();
-            log("Klasör oluşturuldu: " + ad);
+            log("Folder created: " + ad);
             klasorAdEt.setText("");
             klasorleriListele();
         } else {
-            Toast.makeText(this, "Klasör oluşturulamadı", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Could not create folder", Toast.LENGTH_LONG).show();
         }
     }
 
@@ -360,7 +360,7 @@ public class MainActivity extends Activity {
         File[] dirs = Crypto.klasorlerDir(this).listFiles();
         if (dirs == null || dirs.length == 0) {
             TextView t = new TextView(this);
-            t.setText("Henüz klasör yok. Yukarıdan oluşturun.");
+            t.setText("No folders yet. Create one above.");
             t.setTextColor(Ui.ikincilMetin(this));
             klasorlerLayout.addView(t);
             return;
@@ -397,11 +397,11 @@ public class MainActivity extends Activity {
         boolean parolaVar = Crypto.parolaVarMi(this);
         boolean acik = !Crypto.kilitli();
         if (!parolaVar) {
-            bilgiTv.setText("İlk parolanızı belirleyin: en az 8 karakter; büyük harf, küçük harf, rakam ve noktalama zorunlu. Parolayı unutursanız şifreli dosyalar açılmaz.");
+            bilgiTv.setText("Set your first password: at least 8 characters; uppercase, lowercase, a digit and punctuation are required. If you forget it, encrypted files cannot be opened.");
         } else if (!acik) {
-            bilgiTv.setText("Uygulama kilitli. Devam etmek için parolanızı girin.");
+            bilgiTv.setText("App is locked. Enter your password to continue.");
         } else {
-            bilgiTv.setText("Bir klasör seçin veya yeni klasör oluşturun. Klasörlerin içine dosya ve klasör ekleyebilirsiniz.");
+            bilgiTv.setText("Select a folder or create a new one. You can add files and folders into folders.");
         }
         parola1Etiket.setVisibility(acik ? View.GONE : View.VISIBLE);
         parola2Etiket.setVisibility(!parolaVar && !acik ? View.VISIBLE : View.GONE);
@@ -411,7 +411,7 @@ public class MainActivity extends Activity {
         ucYanlisCheck.setVisibility(ilkKurulum ? View.VISIBLE : View.GONE);
         ucYanlisUyari.setVisibility(ilkKurulum ? View.VISIBLE : View.GONE);
         parolaButton.setVisibility(acik ? View.GONE : View.VISIBLE);
-        parolaButton.setText(parolaVar ? "Kilidi aç" : "Parolayı oluştur");
+        parolaButton.setText(parolaVar ? "Unlock" : "Create password");
         klasorEtiketTv.setVisibility(acik ? View.VISIBLE : View.GONE);
         klasorAdEt.setVisibility(acik ? View.VISIBLE : View.GONE);
         klasorOlusturButton.setVisibility(acik ? View.VISIBLE : View.GONE);

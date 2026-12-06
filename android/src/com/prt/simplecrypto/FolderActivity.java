@@ -64,7 +64,7 @@ public class FolderActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (Crypto.kilitli()) {
-            Toast.makeText(this, "Önce parolayı girin", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Enter your password first", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
@@ -91,13 +91,13 @@ public class FolderActivity extends Activity {
         root.addView(baslik);
 
         LinearLayout satir1 = satir(root);
-        kucukDugme(satir1, "Dosya ekle", 1f, false, new View.OnClickListener() {
+        kucukDugme(satir1, "Add file", 1f, false, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 ekleDosya();
             }
         });
-        kucukDugme(satir1, "Klasör ekle", 1f, false, new View.OnClickListener() {
+        kucukDugme(satir1, "Add folder", 1f, false, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 ekleKlasor();
@@ -105,13 +105,13 @@ public class FolderActivity extends Activity {
         });
 
         LinearLayout satir2 = satir(root);
-        kucukDugme(satir2, "Tümünü dışa aktar", 1f, false, new View.OnClickListener() {
+        kucukDugme(satir2, "Export all", 1f, false, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 disariBaslat(true);
             }
         });
-        kucukDugme(satir2, "Geri dön", 1f, false, new View.OnClickListener() {
+        kucukDugme(satir2, "Back", 1f, false, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 finish();
@@ -119,26 +119,26 @@ public class FolderActivity extends Activity {
         });
 
         TextView islemEtiket = new TextView(this);
-        islemEtiket.setText("İşlemler için aşağıdan dosya işaretleyin:");
+        islemEtiket.setText("Select files below for actions:");
         islemEtiket.setTextSize(12);
         islemEtiket.setTextColor(Ui.ikincilMetin(this));
         islemEtiket.setPadding(0, Ui.dp(this, 10), 0, Ui.dp(this, 2));
         root.addView(islemEtiket);
 
         LinearLayout aksiyon = satir(root);
-        gorButton = kucukDugme(aksiyon, "Gör", 1f, false, new View.OnClickListener() {
+        gorButton = kucukDugme(aksiyon, "View", 1f, false, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 gorIslemi();
             }
         });
-        cozButton = kucukDugme(aksiyon, "Çöz", 1f, true, new View.OnClickListener() {
+        cozButton = kucukDugme(aksiyon, "Decrypt", 1f, true, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 cozIslemi();
             }
         });
-        silButton = kucukDugme(aksiyon, "Sil", 1f, false, new View.OnClickListener() {
+        silButton = kucukDugme(aksiyon, "Delete", 1f, false, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 silIslemi();
@@ -158,7 +158,7 @@ public class FolderActivity extends Activity {
         onayBar.addView(onayTv, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         onaySilButton = new Button(this);
-        onaySilButton.setText("Sil");
+        onaySilButton.setText("Delete");
         Ui.kucukDugmeStili(onaySilButton, this, false);
         onaySilButton.setTextColor(Ui.tehlike(this));
         onaySilButton.setOnClickListener(new View.OnClickListener() {
@@ -169,14 +169,14 @@ public class FolderActivity extends Activity {
         });
         onayBar.addView(onaySilButton);
         onayVazgecButton = new Button(this);
-        onayVazgecButton.setText("Vazgeç");
+        onayVazgecButton.setText("Cancel");
         Ui.kucukDugmeStili(onayVazgecButton, this, false);
         onayVazgecButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 silinecekler = null;
                 onayBar.setVisibility(View.GONE);
-                log("Silmekten vazgeçildi.");
+                log("Delete cancelled.");
             }
         });
         onayBar.addView(onayVazgecButton);
@@ -273,7 +273,7 @@ public class FolderActivity extends Activity {
             i.addCategory(Intent.CATEGORY_OPENABLE);
             i.setType("*/*");
             i.putExtra(Intent.EXTRA_TITLE, ad.replace('/', '_'));
-            startActivityForResult(Intent.createChooser(i, "Kaydet"), REQ_EXPORT);
+            startActivityForResult(Intent.createChooser(i, "Save"), REQ_EXPORT);
         } else {
             disariBaslat(false);
         }
@@ -283,7 +283,7 @@ public class FolderActivity extends Activity {
         List<File> liste = seciliDosyalar();
         if (liste.isEmpty()) return;
         silinecekler = liste;
-        onayTv.setText(liste.size() + " dosya kalıcı silinecek. Emin misiniz?");
+        onayTv.setText(liste.size() + " file(s) will be permanently deleted. Are you sure?");
         onayBar.setVisibility(View.VISIBLE);
     }
 
@@ -299,9 +299,9 @@ public class FolderActivity extends Activity {
                 for (File f : liste) {
                     if (f.delete()) {
                         isaretliYollar.remove(f.getAbsolutePath());
-                        log("Silindi: " + adHaritasi.get(f));
+                        log("Deleted: " + adHaritasi.get(f));
                     } else {
-                        log("Silinemedi: " + adHaritasi.get(f));
+                        log("Could not delete: " + adHaritasi.get(f));
                     }
                 }
                 silinecekler = null;
@@ -373,7 +373,7 @@ public class FolderActivity extends Activity {
         });
         if (dosyalar.isEmpty()) {
             TextView t = new TextView(this);
-            t.setText("Bu klasör boş. Dosya veya klasör ekleyin.");
+            t.setText("This folder is empty. Add a file or folder.");
             t.setTextColor(Ui.ikincilMetin(this));
             listeLayout.addView(t);
             butonlariGuncelle();
@@ -484,7 +484,7 @@ public class FolderActivity extends Activity {
                                 v = sv;
                             } else {
                                 TextView tv = new TextView(FolderActivity.this);
-                                tv.setText("Bu dosyanın önizlemesi yok.\nÇöz butonuyla dışa aktarıp açabilirsiniz.");
+                                tv.setText("No preview available for this file.\nUse Decrypt to export and open it.");
                                 tv.setTextColor(0xFFECEFF1);
                                 tv.setPadding(24, 24, 24, 24);
                                 v = tv;
@@ -492,12 +492,12 @@ public class FolderActivity extends Activity {
                             android.app.AlertDialog d = new AlertDialog.Builder(FolderActivity.this)
                                     .setTitle(ad)
                                     .setView(v)
-                                    .setPositiveButton("Kapat", null)
+                                    .setPositiveButton("Close", null)
                                     .show();
                         }
                     });
                 } catch (Exception e) {
-                    log("Önizleme açılamadı: " + e.getMessage());
+                    log("Could not open preview: " + e.getMessage());
                     if (tmp != null) tmp.delete();
                 }
             }
@@ -512,7 +512,7 @@ public class FolderActivity extends Activity {
             liste = seciliDosyalar();
         }
         if (liste.isEmpty()) {
-            Toast.makeText(this, tumu ? "Dışa aktarılacak dosya yok" : "Önce dosya işaretleyin", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, tumu ? "No files to export" : "Select files first", Toast.LENGTH_LONG).show();
             return;
         }
         disariListe = liste;
@@ -520,7 +520,7 @@ public class FolderActivity extends Activity {
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
                 | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-        startActivityForResult(Intent.createChooser(i, "Hedef klasör seç"), REQ_EXPORT_TREE);
+        startActivityForResult(Intent.createChooser(i, "Select destination folder"), REQ_EXPORT_TREE);
     }
 
     private Uri altKlasorBulVeyaOlustur(Uri agacUri, Uri ustUri, String ad) throws Exception {
@@ -572,23 +572,23 @@ public class FolderActivity extends Activity {
                     ust = altKlasorBulVeyaOlustur(agacUri, ust, parcalar[i]);
                 }
                 Uri doc = DocumentsContract.createDocument(getContentResolver(), ust, mimeTahmin(dosyaAdi), dosyaAdi);
-                if (doc == null) throw new Exception("hedef dosya oluşturulamadı");
+                if (doc == null) throw new Exception("could not create destination file");
                 in = new FileInputStream(f);
                 out = getContentResolver().openOutputStream(doc, "wt");
-                if (out == null) throw new Exception("hedef açılamadı");
+                if (out == null) throw new Exception("could not open destination");
                 Crypto.coz(in, out, Crypto.anahtar());
                 ok++;
-                log("Dışa aktarıldı: " + rel);
+                log("Exported: " + rel);
             } catch (Exception e) {
                 fail++;
                 String goster = adHaritasi.get(f) != null ? adHaritasi.get(f) : f.getName();
-                log("Dışa aktarılamadı (" + goster + "): " + e.getMessage());
+                log("Could not export (" + goster + "): " + e.getMessage());
             } finally {
                 try { if (in != null) in.close(); } catch (Exception ignored) {}
                 try { if (out != null) out.close(); } catch (Exception ignored) {}
             }
         }
-        log("Dışa aktarma bitti: " + ok + " dosya" + (fail > 0 ? ", " + fail + " hata" : ""));
+        log("Export finished: " + ok + " file(s)" + (fail > 0 ? ", " + fail + " error(s)" : ""));
     }
 
     private void ekleDosya() {
@@ -599,7 +599,7 @@ public class FolderActivity extends Activity {
                 | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
         i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-        startActivityForResult(Intent.createChooser(i, "Dosya seç"), REQ_FILE);
+        startActivityForResult(Intent.createChooser(i, "Select file"), REQ_FILE);
     }
 
     private void ekleKlasor() {
@@ -607,7 +607,7 @@ public class FolderActivity extends Activity {
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
                 | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
                 | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-        startActivityForResult(Intent.createChooser(i, "Klasör seç"), REQ_TREE);
+        startActivityForResult(Intent.createChooser(i, "Select folder"), REQ_TREE);
     }
 
     private void kaliciIzin(Uri uri) {
@@ -630,7 +630,7 @@ public class FolderActivity extends Activity {
         }
         if (ad == null || ad.length() == 0) {
             String path = uri.getLastPathSegment();
-            ad = path != null ? path : "dosya";
+            ad = path != null ? path : "file";
         }
         return ad;
     }
@@ -687,11 +687,11 @@ public class FolderActivity extends Activity {
                     try {
                         in = new FileInputStream(seciliDosya);
                         out = getContentResolver().openOutputStream(hedef, "wt");
-                        if (out == null) throw new Exception("hedef açılamadı");
+                        if (out == null) throw new Exception("could not open destination");
                         Crypto.coz(in, out, Crypto.anahtar());
-                        log("Çözüldü: " + gorunenAd(seciliDosya));
+                        log("Decrypted: " + gorunenAd(seciliDosya));
                     } catch (Exception e) {
-                        log("Çözülemedi: " + e.getMessage());
+                        log("Could not decrypt: " + e.getMessage());
                     } finally {
                         try {
                             if (in != null) in.close();
@@ -717,15 +717,15 @@ public class FolderActivity extends Activity {
             InputStream in = null;
             try {
                 in = getContentResolver().openInputStream(uri);
-                if (in == null) throw new Exception("dosya okunamadı");
+                if (in == null) throw new Exception("could not read file");
                 File dest = new File(klasorDir, UUID.randomUUID().toString() + ".enc");
                 Crypto.sifreleDosya(in, dest, Crypto.anahtar(), ad.replace('\\', '/'));
                 kaynaklar.add(uri);
                 etiketler.add(ad);
                 ok++;
-                log("Eklendi: " + ad);
+                log("Added: " + ad);
             } catch (Exception e) {
-                log("Eklenemedi (" + ad + "): " + e.getMessage());
+                log("Could not add (" + ad + "): " + e.getMessage());
             } finally {
                 try {
                     if (in != null) in.close();
@@ -767,7 +767,7 @@ public class FolderActivity extends Activity {
                     String ad = cur.getString(1);
                     String mime = cur.getString(2);
                     String safe = Crypto.guvenliAd(ad);
-                    if (safe == null) safe = "isimsiz";
+                    if (safe == null) safe = "unnamed";
                     String yeniRel = rel.isEmpty() ? safe : rel + "/" + safe;
                     if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
                         idYigin.add(cid);
@@ -781,7 +781,7 @@ public class FolderActivity extends Activity {
                                 File dest = new File(destRoot, UUID.randomUUID().toString() + ".enc");
                                 Crypto.sifreleDosya(in, dest, Crypto.anahtar(), yeniRel);
                                 sayi++;
-                                log("Eklendi: " + yeniRel);
+                                log("Added: " + yeniRel);
                             }
                         } finally {
                             try {
@@ -817,16 +817,16 @@ public class FolderActivity extends Activity {
                 }
             });
         } catch (Exception e) {
-            log("Klasör eklenemedi: " + e.getMessage());
+            log("Could not add folder: " + e.getMessage());
         }
     }
 
     private void sorAsilSilinsinMi(final List<Uri> kaynaklar, final List<String> etiketler) {
-        String mesaj = kaynaklar.size() + " öğe şifrelendi. Asıl dosyalar kalıcı silinsin mi?";
+        String mesaj = kaynaklar.size() + " item(s) encrypted. Permanently delete the originals?";
         android.app.AlertDialog d = new AlertDialog.Builder(this)
-                .setTitle("Asıl dosyalar silinsin mi?")
+                .setTitle("Delete the originals?")
                 .setMessage(mesaj)
-                .setPositiveButton("Sil (kalıcı)", new DialogInterface.OnClickListener() {
+                .setPositiveButton("Delete permanently", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         arkaPlanda(new Runnable() {
@@ -839,10 +839,10 @@ public class FolderActivity extends Activity {
                         });
                     }
                 })
-                .setNegativeButton("Sakla", new DialogInterface.OnClickListener() {
+                .setNegativeButton("Keep", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
-                        log("Asıl dosyalar saklandı.");
+                        log("Originals kept.");
                     }
                 })
                 .setCancelable(false)
@@ -854,7 +854,7 @@ public class FolderActivity extends Activity {
         try {
             ok = DocumentsContract.deleteDocument(getContentResolver(), uri);
         } catch (Exception e) {
-            log("Silinemedi (" + etiket + "): " + e.getMessage());
+            log("Could not delete (" + etiket + "): " + e.getMessage());
             return;
         }
         if (!ok && "file".equals(uri.getScheme())) {
@@ -863,7 +863,7 @@ public class FolderActivity extends Activity {
             } catch (Exception ignored) {
             }
         }
-        log(ok ? ("Asıl silindi: " + etiket) : ("Asıl silinemedi (izin yok): " + etiket));
+        log(ok ? ("Original deleted: " + etiket) : ("Could not delete original (no permission): " + etiket));
     }
 
     @Override
