@@ -5,8 +5,8 @@ Categories:
   - File Tools
 License: GPL-3.0-only
 AuthorName: PRT
-SourceCode: https://github.com/REPLACE-WITH-USER/SimpleCrypto
-IssueTracker: https://github.com/REPLACE-WITH-USER/SimpleCrypto/issues
+SourceCode: https://github.com/ulas2205/Simple-Crypto
+IssueTracker: https://github.com/ulas2205/Simple-Crypto/issues
 AutoName: SimpleCrypto
 Summary: "Klasörlü dosya şifreleme (AES-256-GCM)"
 
@@ -16,7 +16,7 @@ Description: |
   asıl dosyaların kalıcı silinip silinmeyeceği size sorulur.
 
 RepoType: git
-Repo: https://github.com/REPLACE-WITH-USER/SimpleCrypto
+Repo: https://github.com/ulas2205/Simple-Crypto
 
 # Builds:
 #  - versionName: 1.0
