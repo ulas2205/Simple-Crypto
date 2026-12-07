@@ -4,6 +4,8 @@
 
 A simple file encryption app for Android. There is no vault file; you create folders inside the app and files and folders from your phone's storage are copied into them encrypted.
 
+By **Ulaş Çavuşoğlu** ([@ulas2205](https://github.com/ulas2205))
+
 ## Download
 
 Android APK: [simplecrypto.apk (v1.0)](https://github.com/ulas2205/Simple-Crypto/releases/download/v1.0/simplecrypto.apk)
